@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Login - CRM{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 0 auto;">
+    <h1>Login</h1>
+    <form method="POST">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" required autofocus>
+
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" required>
+
+        <button type="submit">Entrar</button>
+    </form>
+    <p style="margin-top: 16px; font-size: 14px;">
+        Não tem conta? <a href="{{ url_for('auth.cadastro') }}">Cadastre-se</a>
+    </p>
+</div>
+{% endblock %}

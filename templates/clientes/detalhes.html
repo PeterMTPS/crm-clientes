@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ cliente.nome }} - CRM{% endblock %}
+{% block content %}
+<a href="{{ url_for('clientes.lista') }}" style="font-size: 14px;">&larr; Voltar para lista</a>
+
+<div class="card" style="margin-top: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+            <h1>{{ cliente.nome }}</h1>
+            <p style="color: #666; font-size: 14px; margin-top: 4px;">
+                Telefone: {{ cliente.telefone or '—' }}
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}" class="btn btn-secondary">Editar</a>
+            <form method="POST" action="{{ url_for('clientes.excluir', cliente_id=cliente.id) }}"
+                  style="display:inline; margin-left: 8px;"
+                  onsubmit="return confirm('Excluir este cliente? Todas as anotações serão removidas.')">
+                <button type="submit" style="background:#c0392b; color:#fff; border:none; padding:9px 20px; border-radius:4px; cursor:pointer; font-size:14px;">Excluir</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Nova Anotação</h2>
+    <form method="POST" action="{{ url_for('clientes.nova_anotacao', cliente_id=cliente.id) }}">
+        <label for="data">Data</label>
+        <input type="date" id="data" name="data" value="{{ today }}">
+
+        <label for="texto">Texto</label>
+        <textarea id="texto" name="texto" placeholder="Descreva a compra ou interação recente..." required></textarea>
+
+        <button type="submit">Adicionar Anotação</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Anotações ({{ cliente.anotacoes | length }})</h2>
+    {% if cliente.anotacoes %}
+        {% for anotacao in cliente.anotacoes %}
+        <div class="anotacao">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="data">{{ anotacao.data.strftime('%d/%m/%Y') }}</div>
+                <form method="POST" action="{{ url_for('clientes.excluir_anotacao', anotacao_id=anotacao.id) }}"
+                      onsubmit="return confirm('Excluir esta anotação?')">
+                    <button type="submit" style="background:none; border:none; color:#c0392b; cursor:pointer; font-size:12px;">Excluir</button>
+                </form>
+            </div>
+            <div style="margin-top: 4px;">{{ anotacao.texto }}</div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty">Nenhuma anotação ainda.</p>
+    {% endif %}
+</div>
+{% endblock %}

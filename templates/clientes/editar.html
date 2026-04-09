@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Editar {{ cliente.nome }} - CRM{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 500px;">
+    <h1>Editar Cliente</h1>
+    <form method="POST">
+        <label for="nome">Nome *</label>
+        <input type="text" id="nome" name="nome" value="{{ cliente.nome }}" required autofocus>
+
+        <label for="telefone">Telefone</label>
+        <input type="text" id="telefone" name="telefone" value="{{ cliente.telefone or '' }}">
+
+        <button type="submit">Salvar</button>
+        <a href="{{ url_for('clientes.detalhes', cliente_id=cliente.id) }}" class="btn btn-secondary" style="margin-left: 8px;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
