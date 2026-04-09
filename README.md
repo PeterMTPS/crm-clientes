@@ -28,7 +28,7 @@ Aplicação web simples de CRM (Customer Relationship Management) para gerenciam
 
 **1. Clone o repositório:**
 ```bash
-git clone https://github.com/seu-usuario/crm-clientes.git
+git clone https://github.com/PeterMTPS/crm-clientes.git
 cd crm-clientes
 ```
 
