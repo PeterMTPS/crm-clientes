@@ -16,7 +16,7 @@ Aplicação web simples de CRM (Customer Relationship Management) para gerenciam
 - Anotações por cliente com data personalizada
 - Exclusão de anotações individuais
 
-## Tecnologias
+## Ferramentas Usadas
 
 - Python 3
 - Flask
@@ -50,27 +50,6 @@ python3 app.py
 ```
 
 Acesse em: http://localhost:5000
-
-## Estrutura do Projeto
-
-```
-crm-clientes/
-├── app.py                  # Configuração e inicialização do Flask
-├── models.py               # Modelos do banco de dados
-├── requirements.txt        # Dependências Python
-├── routes/
-│   ├── auth.py             # Rotas de autenticação (login, cadastro, logout)
-│   └── clientes.py         # Rotas de clientes e anotações
-└── templates/
-    ├── base.html           # Layout base
-    ├── login.html
-    ├── cadastro.html
-    └── clientes/
-        ├── lista.html
-        ├── novo.html
-        ├── editar.html
-        └── detalhes.html
-```
 
 ## Banco de Dados
 
