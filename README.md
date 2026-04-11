@@ -32,7 +32,7 @@ git clone https://github.com/PeterMTPS/crm-clientes.git
 cd crm-clientes
 ```
 
-**2. Crie e ative o ambiente virtual:**
+**2. Crie e ative o ambiente virtual (se precisar):**
 ```bash
 python3 -m venv venv
 source venv/bin/activate  # Linux/Mac
@@ -55,8 +55,8 @@ Acesse em: http://localhost:5000
 
 O SQLite é gerado automaticamente em `instance/crm.db` na primeira execução.
 
-| Tabela     | Campos                                      |
-|------------|---------------------------------------------|
-| usuarios   | id, nome, email, senha (hash)               |
-| clientes   | id, nome, telefone, usuario_id              |
-| anotacoes  | id, texto, data, cliente_id                 |
+| Tabela     | Campos                                                                                   |
+|------------|------------------------------------------------------------------------------------------|
+| usuarios   | id, nome, email, senha (hash)                                                            |
+| clientes   | id, nome, cnpj, telefone, email, rua, numero, bairro, cidade, estado, cep, usuario_id    |
+| vendas     | id, data, cliente_id                                                                     |
