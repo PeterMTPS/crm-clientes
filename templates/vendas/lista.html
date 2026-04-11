@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Todas as Vendas - CRM{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <h1>Todas as Vendas</h1>
+    {% if vendas %}
+    <strong>Total geral: R$ {{ '%.2f' | format(vendas | sum(attribute='total')) }}</strong>
+    {% endif %}
+</div>
+
+<div class="card">
+    {% if vendas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Produtos</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for venda in vendas %}
+            <tr>
+                <td>{{ venda.data.strftime('%d/%m/%Y') }}</td>
+                <td>
+                    <a href="{{ url_for('clientes.detalhes', cliente_id=venda.cliente.id) }}">
+                        {{ venda.cliente.nome }}
+                    </a>
+                </td>
+                <td style="color: #555;">{{ venda.resumo_produtos }}</td>
+                <td>R$ {{ '%.2f' | format(venda.total) }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('clientes.excluir_venda', venda_id=venda.id) }}"
+                          onsubmit="return confirm('Excluir esta venda?')">
+                        <button type="submit" style="background:none; border:none; color:#c0392b; cursor:pointer; font-size:12px;">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Nenhuma venda registrada ainda. <a href="{{ url_for('clientes.lista') }}">Acesse um cliente</a> para registrar.</p>
+    {% endif %}
+</div>
+{% endblock %}

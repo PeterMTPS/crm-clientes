@@ -13,18 +13,19 @@
         }
         nav a { color: #ecf0f1; text-decoration: none; margin-left: 16px; }
         nav a:hover { text-decoration: underline; }
-        .container { max-width: 900px; margin: 32px auto; padding: 0 16px; }
+        nav a.ativo { border-bottom: 2px solid #3498db; padding-bottom: 2px; }
+        .container { max-width: 1000px; margin: 32px auto; padding: 0 16px; }
         .card {
             background: #fff; border-radius: 6px;
             box-shadow: 0 1px 4px rgba(0,0,0,0.1); padding: 24px; margin-bottom: 20px;
         }
         h1, h2 { margin-bottom: 16px; }
         label { display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px; }
-        input[type=text], input[type=email], input[type=password], textarea {
+        input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], select {
             width: 100%; padding: 8px 10px; border: 1px solid #ccc;
             border-radius: 4px; font-size: 14px; margin-bottom: 14px;
         }
-        textarea { resize: vertical; min-height: 80px; }
+        textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-bottom: 14px; resize: vertical; min-height: 80px; }
         button, .btn {
             background: #2c3e50; color: #fff; border: none;
             padding: 9px 20px; border-radius: 4px; cursor: pointer;
@@ -33,6 +34,9 @@
         button:hover, .btn:hover { background: #1a252f; }
         .btn-secondary { background: #7f8c8d; }
         .btn-secondary:hover { background: #636e72; }
+        .btn-danger { background: #c0392b; }
+        .btn-danger:hover { background: #962d22; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
         .flash { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; font-size: 14px; }
         .flash.sucesso { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .flash.erro    { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
@@ -40,9 +44,11 @@
         th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 14px; }
         th { background: #ecf0f1; font-weight: bold; }
         tr:hover td { background: #f9f9f9; }
-        .anotacao { border-left: 3px solid #2c3e50; padding: 10px 14px; margin-bottom: 12px; background: #f9f9f9; }
-        .anotacao .data { font-size: 12px; color: #888; margin-bottom: 4px; }
         .empty { color: #888; font-style: italic; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+        .grid-4 { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end; }
+        .item-venda { background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 4px; padding: 10px; margin-bottom: 8px; }
     </style>
 </head>
 <body>
@@ -50,8 +56,9 @@
     <strong>CRM Vendas</strong>
     <div>
         {% if current_user.is_authenticated %}
-            <span>Olá, {{ current_user.nome }}</span>
-            <a href="{{ url_for('clientes.lista') }}">Meus Clientes</a>
+            <span style="color:#bdc3c7; font-size:13px;">{{ current_user.nome }}</span>
+            <a href="{{ url_for('clientes.lista') }}" {% if request.endpoint and 'clientes' in request.endpoint and request.endpoint != 'clientes.todas_vendas' %}class="ativo"{% endif %}>Clientes</a>
+            <a href="{{ url_for('clientes.todas_vendas') }}" {% if request.endpoint == 'clientes.todas_vendas' %}class="ativo"{% endif %}>Vendas</a>
             <a href="{{ url_for('clientes.novo') }}">+ Novo Cliente</a>
             <a href="{{ url_for('auth.logout') }}">Sair</a>
         {% else %}

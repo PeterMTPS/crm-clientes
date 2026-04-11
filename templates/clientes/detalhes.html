@@ -1,57 +1,140 @@
 {% extends 'base.html' %}
 {% block title %}{{ cliente.nome }} - CRM{% endblock %}
 {% block content %}
-<a href="{{ url_for('clientes.lista') }}" style="font-size: 14px;">&larr; Voltar para lista</a>
+<a href="{{ url_for('clientes.lista') }}" style="font-size: 14px;">&larr; Voltar para clientes</a>
 
 <div class="card" style="margin-top: 16px;">
     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
         <div>
             <h1>{{ cliente.nome }}</h1>
-            <p style="color: #666; font-size: 14px; margin-top: 4px;">
-                Telefone: {{ cliente.telefone or '—' }}
-            </p>
+            {% if cliente.cnpj %}<p style="font-size:13px; color:#666;">CNPJ: {{ cliente.cnpj }}</p>{% endif %}
         </div>
         <div>
-            <a href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}" class="btn btn-secondary">Editar</a>
+            <a href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}" class="btn btn-secondary btn-sm">Editar</a>
             <form method="POST" action="{{ url_for('clientes.excluir', cliente_id=cliente.id) }}"
                   style="display:inline; margin-left: 8px;"
-                  onsubmit="return confirm('Excluir este cliente? Todas as anotações serão removidas.')">
-                <button type="submit" style="background:#c0392b; color:#fff; border:none; padding:9px 20px; border-radius:4px; cursor:pointer; font-size:14px;">Excluir</button>
+                  onsubmit="return confirm('Excluir este cliente e todas as suas vendas?')">
+                <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
             </form>
+        </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: 16px; font-size: 14px; gap: 8px;">
+        <div>
+            {% if cliente.telefone %}<p><strong>Telefone:</strong> {{ cliente.telefone }}</p>{% endif %}
+            {% if cliente.email %}<p><strong>E-mail:</strong> {{ cliente.email }}</p>{% endif %}
+        </div>
+        <div>
+            {% if cliente.rua %}
+            <p><strong>Endereço:</strong>
+                {{ cliente.rua }}{% if cliente.numero %}, {{ cliente.numero }}{% endif %}
+                {% if cliente.bairro %} — {{ cliente.bairro }}{% endif %}
+                {% if cliente.cidade %} — {{ cliente.cidade }}{% if cliente.estado %}/{{ cliente.estado }}{% endif %}{% endif %}
+                {% if cliente.cep %} — CEP {{ cliente.cep }}{% endif %}
+            </p>
+            {% endif %}
         </div>
     </div>
 </div>
 
 <div class="card">
-    <h2>Nova Anotação</h2>
-    <form method="POST" action="{{ url_for('clientes.nova_anotacao', cliente_id=cliente.id) }}">
-        <label for="data">Data</label>
-        <input type="date" id="data" name="data" value="{{ today }}">
+    <h2>Registrar Venda</h2>
+    <form method="POST" action="{{ url_for('clientes.nova_venda', cliente_id=cliente.id) }}">
+        <div style="max-width: 220px; margin-bottom: 12px;">
+            <label for="data">Data da venda</label>
+            <input type="date" id="data" name="data" value="{{ today }}">
+        </div>
 
-        <label for="texto">Texto</label>
-        <textarea id="texto" name="texto" placeholder="Descreva a compra ou interação recente..." required></textarea>
+        <div id="itens-container">
+            <div class="grid-4 item-venda">
+                <div>
+                    <label>Produto</label>
+                    <input type="text" name="produto[]" placeholder="Nome do produto" required>
+                </div>
+                <div>
+                    <label>Quantidade</label>
+                    <input type="number" name="quantidade[]" min="1" value="1" required>
+                </div>
+                <div>
+                    <label>Preço unit. (R$)</label>
+                    <input type="number" name="preco[]" min="0.01" step="0.01" placeholder="0,00" required>
+                </div>
+                <div style="padding-bottom: 14px;">
+                    <button type="button" onclick="removerItem(this)" style="background:#c0392b; padding: 8px 12px;">✕</button>
+                </div>
+            </div>
+        </div>
 
-        <button type="submit">Adicionar Anotação</button>
+        <button type="button" onclick="adicionarItem()" class="btn btn-secondary" style="margin-bottom: 16px;">+ Adicionar item</button>
+        <br>
+        <button type="submit">Registrar Venda</button>
     </form>
 </div>
 
 <div class="card">
-    <h2>Anotações ({{ cliente.anotacoes | length }})</h2>
-    {% if cliente.anotacoes %}
-        {% for anotacao in cliente.anotacoes %}
-        <div class="anotacao">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <div class="data">{{ anotacao.data.strftime('%d/%m/%Y') }}</div>
-                <form method="POST" action="{{ url_for('clientes.excluir_anotacao', anotacao_id=anotacao.id) }}"
-                      onsubmit="return confirm('Excluir esta anotação?')">
-                    <button type="submit" style="background:none; border:none; color:#c0392b; cursor:pointer; font-size:12px;">Excluir</button>
-                </form>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h2>Vendas ({{ cliente.vendas | length }})</h2>
+        {% if cliente.vendas %}
+        <strong>Total geral: R$ {{ '%.2f' | format(cliente.total_geral) }}</strong>
+        {% endif %}
+    </div>
+
+    {% if cliente.vendas %}
+        {% for venda in cliente.vendas %}
+        <div style="border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 12px; overflow: hidden;">
+            <div style="background: #f0f0f0; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; color: #555;">{{ venda.data.strftime('%d/%m/%Y') }}</span>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <strong>Total: R$ {{ '%.2f' | format(venda.total) }}</strong>
+                    <form method="POST" action="{{ url_for('clientes.excluir_venda', venda_id=venda.id) }}"
+                          onsubmit="return confirm('Excluir esta venda?')">
+                        <button type="submit" style="background:none; border:none; color:#c0392b; cursor:pointer; font-size:12px;">Excluir venda</button>
+                    </form>
+                </div>
             </div>
-            <div style="margin-top: 4px;">{{ anotacao.texto }}</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Qtd</th>
+                        <th>Preço unit.</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in venda.itens %}
+                    <tr>
+                        <td>{{ item.produto }}</td>
+                        <td>{{ item.quantidade }}</td>
+                        <td>R$ {{ '%.2f' | format(item.preco) }}</td>
+                        <td>R$ {{ '%.2f' | format(item.total) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
         {% endfor %}
     {% else %}
-        <p class="empty">Nenhuma anotação ainda.</p>
+        <p class="empty">Nenhuma venda registrada ainda.</p>
     {% endif %}
 </div>
+
+<script>
+function adicionarItem() {
+    const container = document.getElementById('itens-container');
+    const novo = container.querySelector('.item-venda').cloneNode(true);
+    novo.querySelectorAll('input').forEach(i => {
+        if (i.type === 'number' && i.name === 'quantidade[]') i.value = '1';
+        else i.value = '';
+    });
+    container.appendChild(novo);
+}
+
+function removerItem(btn) {
+    const itens = document.querySelectorAll('.item-venda');
+    if (itens.length > 1) {
+        btn.closest('.item-venda').remove();
+    }
+}
+</script>
 {% endblock %}

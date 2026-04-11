@@ -13,7 +13,8 @@
             <tr>
                 <th>Nome</th>
                 <th>Telefone</th>
-                <th>Anotações</th>
+                <th>Vendas</th>
+                <th>Total Geral</th>
                 <th></th>
             </tr>
         </thead>
@@ -22,7 +23,8 @@
             <tr>
                 <td>{{ cliente.nome }}</td>
                 <td>{{ cliente.telefone or '—' }}</td>
-                <td>{{ cliente.anotacoes | length }}</td>
+                <td>{{ cliente.vendas | length }}</td>
+                <td>R$ {{ '%.2f' | format(cliente.vendas | sum(attribute='total')) }}</td>
                 <td style="white-space: nowrap;">
                     <a href="{{ url_for('clientes.detalhes', cliente_id=cliente.id) }}">Ver detalhes</a>
                     &nbsp;·&nbsp;
@@ -30,7 +32,7 @@
                     &nbsp;·&nbsp;
                     <form method="POST" action="{{ url_for('clientes.excluir', cliente_id=cliente.id) }}"
                           style="display:inline"
-                          onsubmit="return confirm('Excluir {{ cliente.nome }}? Todas as anotações serão removidas.')">
+                          onsubmit="return confirm('Excluir {{ cliente.nome }}? Todas as vendas serão removidas.')">
                         <button type="submit" style="background:none; border:none; color:#c0392b; cursor:pointer; padding:0; font-size:14px;">Excluir</button>
                     </form>
                 </td>
